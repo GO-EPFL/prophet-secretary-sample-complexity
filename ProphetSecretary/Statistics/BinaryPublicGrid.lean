@@ -1,4 +1,6 @@
-import ProphetSecretary.Statistics.BinaryLearnerStartup
+import ProphetSecretary.Statistics.BinaryCalibrationPublic
+import ProphetSecretary.Statistics.CalibratedCoefficientGrid
+import ProphetSecretary.Statistics.RationalCalibrationGrid
 
 /-!
 # Computing the public coefficient grid

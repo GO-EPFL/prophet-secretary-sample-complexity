@@ -1,4 +1,4 @@
-import ProphetSecretary.Statistics.ArithmeticCalibratedLearner
+import ProphetSecretary.Statistics.CalibratedScalarCalls
 import ProphetSecretary.Statistics.CalibratedFairCalls
 
 /-!

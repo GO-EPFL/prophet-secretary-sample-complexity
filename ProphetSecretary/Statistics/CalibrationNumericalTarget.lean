@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 The target uses one empirical product, a finite duration-coefficient grid,
 and returned continuation estimates. Its guards and clipping are defined on
 every raw training outcome. No unknown-law quantity or competitive constant
-is an input to this rule. Paper: `eq:calibration-numerical-target`.
+is an input to this rule. Paper: `con:calibrated-learner`.
 -/
 
 open MeasureTheory Set

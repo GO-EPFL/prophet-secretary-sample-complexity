@@ -379,4 +379,9 @@ theorem countedBinaryRankValidationMemo_work (z : ℕ → CalibrationBinary)
     n*P+(J+1)*(3+n*(binaryRankAcceptWork B+2))+2
   omega
 
+def binaryCalibrationValidationWork (n J B E W : ℕ) : ℕ :=
+  n*(n+7*CalibrationBinaryExpr.workUnit 7 B+(J+1)*(W+3600*(E+2)^3+3)+6)+
+    (J+1)*(3+n*(binaryRankAcceptWork B+2))+2
+
+
 end ProphetSecretary.Statistics.Calibration

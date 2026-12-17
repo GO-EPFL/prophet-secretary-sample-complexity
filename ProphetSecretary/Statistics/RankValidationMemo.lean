@@ -1,5 +1,5 @@
 import ProphetSecretary.Statistics.CalibratedValidationMemo
-import ProphetSecretary.Statistics.CalibratedPreparedPolicy
+import ProphetSecretary.Statistics.Implementation.FrozenFamilyPolicy
 import ProphetSecretary.Model.ClockAnnotations
 import Mathlib.Data.List.FinRange
 

@@ -208,7 +208,10 @@ theorem calibrationTargetQueryWork_polynomial {n m : ℕ} [NeZero m] (hm : 2≤m
     (calibrationFullQueryBound n m (calibrationPlannerLevel m h)
       (confidenceCopyCount _ H) : ℝ) ≤ calibrationWorkConstant zlo*((n : ℝ)+m+2)^291 := by
   dsimp only
-  apply calibrationFullQueryBound_uniform (targetAccuracy_mem hm)
+  have hh : 1/(m:ℝ)∈Ioo (0:ℝ) 1 := by
+    have hmR : (2:ℝ)≤m := by exact_mod_cast hm
+    exact ⟨by positivity,(div_lt_one (by positivity)).mpr (by linarith only [hmR])⟩
+  apply calibrationFullQueryBound_uniform hh
     (by positivity : 0≤1+196/zlo) ?_
     (targetCopies_poly n m (NeZero.pos m) H)
   rw [targetAccuracy_inv]
@@ -225,7 +228,16 @@ theorem calibrationThresholdQueryWork_polynomial {n m J : ℕ} [NeZero m]
     (calibrationFullQueryBound n m (calibrationPlannerLevel m h)
       (confidenceCopyCount _ H) : ℝ) ≤ calibrationWorkConstant zlo*((n : ℝ)+m+2)^291 := by
   dsimp only
-  apply calibrationFullQueryBound_uniform (policyAccuracy_mem hm hz)
+  have hh : policyAccuracy m zlo∈Ioo (0:ℝ) 1 := by
+    have hmR : (2:ℝ)≤m := by exact_mod_cast hm
+    have hL : 0≤targetCountCutoff m := by unfold targetCountCutoff; positivity
+    have hDen : (2:ℝ)≤(m:ℝ)*(1+targetCountCutoff m)^2 := by
+      have hPow : (1:ℝ)≤(1+targetCountCutoff m)^2 := one_le_pow₀ (by linarith only [hL])
+      have h := mul_le_mul hmR hPow zero_le_one (by positivity)
+      simpa only [mul_one] using h
+    exact ⟨div_pos hz.1 (by linarith only [hDen]),
+      (div_lt_one (by linarith only [hDen])).mpr (by linarith only [hz.2,hDen])⟩
+  apply calibrationFullQueryBound_uniform hh
     (by have := hz.1; positivity : 0≤1+196/zlo) ?_
     (thresholdCopies_poly n m J hn (NeZero.pos m) hJ H)
   have h : (49 : ℝ)/zlo≤1+196/zlo :=

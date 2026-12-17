@@ -1,5 +1,6 @@
 import ProphetSecretary.Statistics.BinaryPublicSearch
-import ProphetSecretary.Statistics.BinaryCalibrationQueryInputs
+import ProphetSecretary.Statistics.BinaryCalibrationPublic
+import ProphetSecretary.Statistics.Implementation.NativePublicFairSchedule
 
 /-!
 # Binary startup for the fair scalar queries

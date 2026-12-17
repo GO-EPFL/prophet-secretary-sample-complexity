@@ -10,15 +10,40 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      - name: Build with the pinned toolchain
+        with:
+          persist-credentials: false
+      - name: Reserve disk space for Lean
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          df -h /
+          # These SDKs are unused by Lean and removed only on this hosted runner.
+          sudo rm -rf -- \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /usr/local/.ghcup \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
+          available_kib=$(df -Pk / | awk 'NR == 2 {print $4}')
+          if [ "$available_kib" -lt $((30 * 1024 * 1024)) ]; then
+            echo '::error::Less than 30 GiB available for the Lean build.'
+            exit 1
+          fi
+
+      - name: Set up the pinned Lean toolchain and Mathlib cache
         uses: leanprover/lean-action@v1
         with:
           auto-config: "false"
-          build: "true"
-          use-github-cache: "true"
+          build: "false"
+          use-github-cache: "false"
           use-mathlib-cache: "true"
+      - name: Build all Lean modules
+        run: lake build
+
       - name: Check public imports and axioms
         run: lake env lean --run scripts/CheckAxioms.lean

@@ -1,48 +1,42 @@
 # Sharp Sample Complexity and Polynomial-Time Learning for Prophet Secretary
 
 [![Lean 4.32.2](https://img.shields.io/badge/Lean-4.32.2-4F46E5?style=for-the-badge&labelColor=172554)](lean-toolchain)
-[![Build and axiom audit](https://img.shields.io/github/check-runs/GO-EPFL/prophet-secretary-sample-complexity/main?nameFilter=verify&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20%2B%20Axiom%20Audit&labelColor=172554)](https://github.com/GO-EPFL/prophet-secretary-sample-complexity/actions/workflows/lean.yml?query=branch%3Amain+event%3Apush)
+[![Build and axiom audit](https://github.com/GO-EPFL/prophet-secretary-sample-complexity/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/GO-EPFL/prophet-secretary-sample-complexity/actions/workflows/lean.yml)
 
-This repository is a Lean formalization of [**Sharp Sample Complexity and Polynomial-Time Learning for Prophet Secretary**](Sharp%20Sample%20Complexity%20and%20Polynomial-Time%20Learning%20for%20Prophet%20Secretary.pdf).
+This repository contains the Lean formalization of [**Sharp Sample Complexity and Polynomial-Time Learning for Prophet Secretary**](Sharp%20Sample%20Complexity%20and%20Polynomial-Time%20Learning%20for%20Prophet%20Secretary.pdf).
 
-The [main theorem](ProphetSecretary/Statistics/SharpConstructiveComplexity.lean#L149) gives a learner that runs in time polynomial in $n$ and $1/\varepsilon$ and achieves competitive ratio at least $C_{\mathrm{PS}}-\varepsilon$ with a hard budget of $O(1/\varepsilon)$ samples per distribution, with a matching lower bound even for adaptive sampling.
+It proves matching $\Theta(1/\varepsilon)$ sample bounds per distribution for achieving competitive ratio $C_{\mathrm{PS}}-\varepsilon$, including the lower bound against adaptive learners. The shared-pilot learner has the paper's $3m$ hard sample budget per distribution. Its implementations have polynomial resource bounds in the real-arithmetic model and, for rational inputs, the bit model.
 
-The [formalization guide](docs/Formalization.md) maps the paper’s results to Lean declarations.
+For Theorem 1.2, [the matching bounds](ProphetSecretary/FixedHorizon/LinearAlgorithm.lean) include zero error and the full-information ratio gap. The [program theorem](ProphetSecretary/FixedHorizon/SharpProgram.lean) verifies the sample budget and polynomial work in the sampling and real-arithmetic model. The [guide](docs/Formalization.md#fixed-horizon-results) explains how the program chooses between the two budgets.
 
-## Build and verification
+## Main theorem
 
-Install [elan](https://github.com/leanprover/elan) and Git, then run these commands from the repository root:
+For the paper's Theorem 1.1 (`thm:theta-main`), start with the [sample complexity bounds](ProphetSecretary/Statistics/MatchingSampleComplexity.lean#L30). These bound the finite least hard sample budget above and below, uniformly over all finite instance sizes. The [asymptotic rate](ProphetSecretary/Statistics/MatchingSampleComplexity.lean#L37) gives the corresponding $\Theta(1/\varepsilon)$ formulation.
+
+The concrete learner's [reward guarantee](ProphetSecretary/Statistics/RealSharedPilotGuarantee.lean#L122) and [polynomial resource bounds](ProphetSecretary/Statistics/Implementation/RealSharedPilotRuntime.lean#L219) supply the computational clauses. The [main-theorem map](docs/Formalization.md#main-theorem) identifies these declarations and their connection to the implemented learner.
+
+Install [elan](https://github.com/leanprover/elan) and Git. If needed, fetch the mathlib cache with `lake exe cache get`. Run the build and audit from the repository root.
 
 ```sh
-lake exe cache get
 lake build
 lake env lean --run scripts/CheckAxioms.lean
 ```
 
-The [Lean workflow](.github/workflows/lean.yml) runs the build and [axiom check](scripts/CheckAxioms.lean) on pushes and pull requests. The checker verifies public import coverage and allows only `propext`, `Classical.choice` and `Quot.sound`.
+The toolchain is pinned in `lean-toolchain`. The mathlib and transitive dependencies are pinned in `lakefile.toml` and `lake-manifest.json`.
 
-Dependencies are pinned:
-
-- Lean: `leanprover/lean4:v4.32.2` in `lean-toolchain`.
-- mathlib: `905b95818eb32af7874a58b427f50c1711a5e96c` in `lakefile.toml`.
-- Transitive dependency revisions: `lake-manifest.json`.
-
-## Repository layout
+Import the complete development as follows.
 
 ```lean
 import ProphetSecretary
 ```
 
-The Lean sources are grouped by subject under `ProphetSecretary/`. Each subject has its own import:
+| Modules | Contents |
+| --- | --- |
+| `Model`, `Reach` | Independent values, observable policies, training, scalar values, reach and clipping |
+| `Statistics` | Empirical optimization, scalar planning, learning guarantees and matching sample bounds |
+| `Statistics.Implementation` | Algorithm execution, sampling decoders and polynomial resource bounds |
+| `FixedHorizon` | Sharp bounds at a fixed horizon and the verified learning program |
+| `LowerBound` | Finite critical instances and the statistical lower bound against adaptive learners |
+| `Stability`, `Probability`, `Analysis` | Outcome stability, likelihoods, couplings and supporting estimates |
 
-| Import | Contents |
-|---|---|
-| [`ProphetSecretary.Model`](ProphetSecretary/Model.lean) | Instances, observable policies, training, scalar values and Bellman analysis |
-| [`ProphetSecretary.Reach`](ProphetSecretary/Reach.lean) | Reach-duration comparisons, rare jackpots, zeros and clipping |
-| [`ProphetSecretary.Statistics`](ProphetSecretary/Statistics.lean) | Empirical optimization, upper bounds and the sharp complexity theorem |
-| [`ProphetSecretary.Statistics.ConstructiveLearning`](ProphetSecretary/Statistics/ConstructiveLearning.lean) | Calibrated learner, scalar planner and polynomial-time guarantees |
-| [`ProphetSecretary.LowerBound`](ProphetSecretary/LowerBound.lean) | Constructed finite experiments and the universal lower bound |
-| [`ProphetSecretary.Limiting`](ProphetSecretary/Limiting.lean) | Poisson limits, compactness, closure and score transfer |
-| [`ProphetSecretary.Stability`](ProphetSecretary/Stability.lean) | Outcome stability, curvature and score continuity |
-| [`ProphetSecretary.Probability`](ProphetSecretary/Probability.lean) | Independent laws, likelihoods, couplings and information estimates |
-| [`ProphetSecretary.Analysis`](ProphetSecretary/Analysis.lean) | Analytic estimates, derivative limits and finite minimax |
+The [formalization guide](docs/Formalization.md) maps paper labels to declarations and explains the representations and proofs. The [standalone workflow](.github/workflows/lean.yml) runs the build and the [axiom checker](scripts/CheckAxioms.lean). The checker requires the public import to reach every source module under `ProphetSecretary/` and audits all declarations originating in project modules, including private and generated declarations. It follows transitive dependencies and permits only `propext`, `Classical.choice` and `Quot.sound`.

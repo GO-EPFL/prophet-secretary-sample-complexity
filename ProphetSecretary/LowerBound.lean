@@ -1,8 +1,12 @@
-import ProphetSecretary.LowerBound.SampleLowerBound
-import ProphetSecretary.LowerBound.ScoreInformation
-
-/-!
-# LowerBound
-
-Finite likelihood experiments and the universal sample lower bound.
--/
+import ProphetSecretary.LowerBound.AlmostSureDurationBayes
+import ProphetSecretary.LowerBound.DurationBayesReduction
+import ProphetSecretary.LowerBound.DurationBayesUpper
+import ProphetSecretary.LowerBound.DurationExperimentConditioning
+import ProphetSecretary.LowerBound.DurationExperimentControls
+import ProphetSecretary.LowerBound.DurationGuaranteeTransfer
+import ProphetSecretary.LowerBound.DurationShiftExperiment
+import ProphetSecretary.LowerBound.Experiment
+import ProphetSecretary.LowerBound.FiniteDurationBayes
+import ProphetSecretary.LowerBound.FiniteSampleLowerBound
+import ProphetSecretary.LowerBound.LikelihoodExperimentData
+import ProphetSecretary.LowerBound.LikelihoodExperimentTaylor

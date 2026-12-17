@@ -5,7 +5,7 @@ import ProphetSecretary.Analysis.PointwiseDerivativeRegularity
 # Universal scalar curvature
 
 This collects `thm:scalar-curvature` and
-`eq:ps-universal-scalar-curvature`. The finite statements hold for integrable
+`thm:scalar-curvature`. The finite statements hold for integrable
 expected maxima, hence in particular for bounded finite instances. The local
 Lipschitz constants do not depend on the offer cap, laws, or instance size.
 The pointwise-limit statement proves derivative convergence using the common
